@@ -2,31 +2,36 @@ import axios from "axios";
 import { useRef, useState } from "react";
 import { ToastContainer, toast } from "react-toastify";
 import { Bounce } from "react-toastify";
+import baseURL from "../API/Api";
+import LoginFunc from "../API/Auth";
 
 const LoginForm = () => {
   const [message, setMessage] = useState("");
   const emailRef = useRef("");
   const passwordRef = useRef("");
 
-  const handleLogin = (e) => {
+  const handleLogin =async (e) => {
     e.preventDefault();
     //sending login request server
-    axios
-      .post("http://localhost:5000/api/v1/rrcollege/user/login", {
+
+
+
+
+    const data = await LoginFunc({
         email: emailRef.current.value,
         password: passwordRef.current.value,
       })
-      .then((res) => {
-        toast(res.data.message);
-        localStorage.setItem("token", res.data.Btoken);
-        localStorage.setItem("userid",res.data.user.id)
-        localStorage.setItem("useremail",res.data.user.email)
+
+      if(data){
+          toast(data.message);
+          localStorage.setItem("token", data.Btoken);
+        localStorage.setItem("userid",data.user.id)
+        localStorage.setItem("useremail",data.user.email)
         emailRef.current.value = "";
-        passwordRef.current.value = "";
-      })
-      .catch((err) => {
-        toast(err.response.data.message);
-      });
+        passwordRef.current.value = ""; 
+      }else{
+          toast(data.message);
+      }
   };
 
   return (
